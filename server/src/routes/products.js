@@ -1,0 +1,5 @@
+﻿import {Router} from 'express';import Product from '../models/Product.js';import {protect,adminOnly} from '../middleware/auth.js';const r=Router();
+r.get('/',async(q,s,n)=>{try{const f={available:true};if(q.query.category)f.category=q.query.category;if(q.query.search)f.name={$regex:String(q.query.search).slice(0,60),$options:'i'};s.json({products:await Product.find(f).populate('category','name slug icon').sort({featured:-1,name:1})});}catch(e){n(e);}});
+r.post('/',protect,adminOnly,async(q,s,n)=>{try{s.status(201).json({product:await Product.create(q.body)});}catch(e){n(e);}});
+r.patch('/:id',protect,adminOnly,async(q,s,n)=>{try{const p=await Product.findByIdAndUpdate(q.params.id,q.body,{new:true,runValidators:true});if(!p)return s.status(404).json({message:'Product not found.'});s.json({product:p});}catch(e){n(e);}});
+r.delete('/:id',protect,adminOnly,async(q,s,n)=>{try{if(!await Product.findByIdAndDelete(q.params.id))return s.status(404).json({message:'Product not found.'});s.json({message:'Product deleted.'});}catch(e){n(e);}});export default r;
