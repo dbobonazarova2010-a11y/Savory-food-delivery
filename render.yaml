@@ -14,6 +14,6 @@ services:
       - key: VITE_API_URL
         value: /api
       - key: TELEGRAM_BOT_TOKEN
-        sync: false
+        value: ""
       - key: TELEGRAM_ADMIN_CHAT_ID
-        sync: false
+        value: ""
